@@ -21,7 +21,7 @@
 
   <div class="container">
 
-    <!-- Featured Blog Post -->
+    
     <div class="card">
       <span class="badge">Featured Post</span>
       <h2>Welcome to the iPhone 18 Series Community Blog!</h2>
@@ -30,7 +30,7 @@
       </p>
     </div>
 
-    <!-- Public API Section (Hacker News API) -->
+    
     <div class="card">
       <h2>Live Tech &amp; iPhone 18 Discussions (Public API)</h2>
       <p style="font-size: 13px; color: #555; margin-bottom: 10px;">
@@ -39,7 +39,7 @@
       <div id="api-news">Loading latest iPhone 18 articles...</div>
     </div>
 
-    <!-- Public Post & Comment Section (Firebase Firestore) -->
+    
     <div class="card">
       <h2>Community Posts &amp; Comments</h2>
       <p style="font-size: 14px; margin-bottom: 15px;">
@@ -94,7 +94,7 @@
     fetchTechNews();
   </script>
 
-  <!-- Firebase Firestore Comments -->
+  
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
@@ -102,8 +102,7 @@
       onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Firebase config (project: iphone18-blog)
-    // IMPORTANT: double-check apiKey by copying it directly from your Firebase console.
+
     const firebaseConfig = {
       apiKey: "AIzaSyD7lz0c5gjRI-mZA4SaA5VGvQuhqJqDwig",
       authDomain: "iphone18-blog.firebaseapp.com",
