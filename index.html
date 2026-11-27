@@ -10,11 +10,11 @@
 
   <header>
     <h1>iPhone 18 Series Blog</h1>
-    <p>Tech Updates & Community Discussion | Created by Keanne Kaide D. Roa (2nd Year ACT)</p>
+    <p>Tech Updates &amp; Community Discussion | Created by Keanne Kaide D. Roa (2nd Year ACT)</p>
   </header>
 
   <nav>
-    <a href="index.html" class="active">Home & Forum</a>
+    <a href="index.html" class="active">Home &amp; Forum</a>
     <a href="lineup.html">iPhone 18 Lineup</a>
     <a href="about.html">About</a>
   </nav>
@@ -32,29 +32,28 @@
 
     <!-- Public API Section (Hacker News API) -->
     <div class="card">
-      <h2>Live Tech & iPhone 18 Discussions (Public API)</h2>
+      <h2>Live Tech &amp; iPhone 18 Discussions (Public API)</h2>
       <p style="font-size: 13px; color: #555; margin-bottom: 10px;">
         Fetched live using the Hacker News Algolia Public API — Prepared by <strong>Keanne Kaide D. Roa (2nd Year ACT)</strong>
       </p>
       <div id="api-news">Loading latest iPhone 18 articles...</div>
     </div>
 
-    <!-- Public Post & Comment Section (Utterances) -->
+    <!-- Public Post & Comment Section (Firebase Firestore) -->
     <div class="card">
-      <h2>Community Posts & Comments</h2>
+      <h2>Community Posts &amp; Comments</h2>
       <p style="font-size: 14px; margin-bottom: 15px;">
-        Sign in with GitHub below to post your thoughts about the iPhone 18 series or reply to other visitors!
+        No login needed! Share your thoughts about the iPhone 18 series. Everyone who visits can see your post instantly.
       </p>
 
-      <!-- Utterances Widget -->
-      <script src="https://utteranc.es/client.js"
-              repo="keannez/iphone18-blog"
-              issue-term="pathname"
-              label="iphone-18-blog"
-              theme="github-light"
-              crossorigin="anonymous"
-              async>
-      </script>
+      <div class="comment-form">
+        <input type="text" id="comment-name" placeholder="Your name" maxlength="40" />
+        <textarea id="comment-message" placeholder="Write your post or comment..." maxlength="500" rows="3"></textarea>
+        <button id="comment-submit">Post Comment</button>
+        <div id="comment-status"></div>
+      </div>
+
+      <div id="comments-list">Loading comments...</div>
     </div>
 
   </div>
@@ -93,6 +92,98 @@
     }
 
     fetchTechNews();
+  </script>
+
+  <!-- Firebase Firestore Comments -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, query, orderBy, limit,
+      onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Firebase config (project: iphone18-blog)
+    // IMPORTANT: double-check apiKey by copying it directly from your Firebase console.
+    const firebaseConfig = {
+      apiKey: "AIzaSyD7lz0c5gjRI-mZA4SaA5VGvQuhqJqDwig",
+      authDomain: "iphone18-blog.firebaseapp.com",
+      projectId: "iphone18-blog",
+      storageBucket: "iphone18-blog.firebasestorage.app",
+      messagingSenderId: "410513042194",
+      appId: "1:410513042194:web:50c96e9a0c2242a485e1cb",
+      measurementId: "G-65XGCX7KLR"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const commentsRef = collection(db, "comments");
+
+    const nameInput = document.getElementById("comment-name");
+    const messageInput = document.getElementById("comment-message");
+    const submitBtn = document.getElementById("comment-submit");
+    const statusEl = document.getElementById("comment-status");
+    const listEl = document.getElementById("comments-list");
+
+    // Post a comment
+    submitBtn.addEventListener("click", async () => {
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!name || !message) {
+        statusEl.textContent = "Please enter your name and a message.";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusEl.textContent = "Posting...";
+
+      try {
+        await addDoc(commentsRef, {
+          name: name,
+          message: message,
+          createdAt: serverTimestamp()
+        });
+        messageInput.value = "";
+        statusEl.textContent = "Posted!";
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Could not post. Please try again.";
+      }
+      submitBtn.disabled = false;
+    });
+
+    // Show comments in real time (newest first)
+    const q = query(commentsRef, orderBy("createdAt", "desc"), limit(50));
+    onSnapshot(q, (snapshot) => {
+      if (snapshot.empty) {
+        listEl.innerHTML = "<p>No comments yet. Be the first to post!</p>";
+        return;
+      }
+      listEl.innerHTML = "";
+      snapshot.forEach((doc) => {
+        const d = doc.data();
+        const when = d.createdAt ? d.createdAt.toDate().toLocaleString() : "just now";
+
+        const item = document.createElement("div");
+        item.className = "comment-item";
+
+        const author = document.createElement("strong");
+        author.textContent = d.name;
+
+        const time = document.createElement("span");
+        time.className = "comment-time";
+        time.textContent = " · " + when;
+
+        const text = document.createElement("p");
+        text.textContent = d.message;
+
+        item.append(author, time, text);
+        listEl.appendChild(item);
+      });
+    }, (err) => {
+      console.error(err);
+      listEl.innerHTML = "<p>Unable to load comments right now.</p>";
+    });
   </script>
 
 </body>
